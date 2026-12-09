@@ -1,5 +1,6 @@
 import customtkinter as ctk  # import line: brings in the window tool that makes modern dark windows
 from tkinter import filedialog  # import line: brings in the file picker so the user can click and choose a file
+from PIL import Image  # import line: brings in the picture tool so the window can show the artwork
 from faster_whisper import WhisperModel  # import line: brings in the Whisper listening brain
 from google import genai  # import line: brings in the Gemini tool so Python can talk to Gemini
 from docx import Document  # import line: brings in the Word document tool
@@ -9,7 +10,7 @@ ctk.set_appearance_mode("dark")  # setting line: makes the window use the dark l
 model = None  # variable line: holds the Whisper brain, empty until the first transcribe click loads it
 
 
-def transcribe_clicked():  # function line: runs when the Transcribe button is clicked
+def transcribe_clicked():  # function line: runs when the Transcribe picture button is clicked
     global model  # global line: says this function can change the model variable that lives outside it
     file_path = filedialog.askopenfilename(filetypes=[("Audio and video files", "*.m4a *.mp3 *.wav *.mp4 *.mov *.webm")])  # picker line: opens the file picker and saves the path of the file the user picked
     if file_path == "":  # if line: checks if the user closed the picker without picking anything
@@ -31,7 +32,7 @@ def transcribe_clicked():  # function line: runs when the Transcribe button is c
     status_label.configure(text="Done. The transcript is saved in transcript.txt")  # label line: tells the user the transcript is saved
 
 
-def summarize_clicked():  # function line: runs when the Summarize button is clicked
+def summarize_clicked():  # function line: runs when the Summarize picture button is clicked
     status_label.configure(text="Sending the transcript to Gemini, please wait...")  # label line: tells the user the sending started
     window.update()  # update line: makes the window redraw now so the message shows before the wait
     key_file = open("gemini_key.txt", "r")  # open line: opens the file that holds the secret key
@@ -49,7 +50,7 @@ def summarize_clicked():  # function line: runs when the Summarize button is cli
     status_label.configure(text="Done. The summary is saved in summary.txt")  # label line: tells the user the summary is saved
 
 
-def make_doc_clicked():  # function line: runs when the Save as Word button is clicked
+def make_doc_clicked():  # function line: runs when the Save as Word picture button is clicked
     summary_file = open("summary.txt", "r")  # open line: opens the summary file
     summary_text = summary_file.read()  # read line: reads the whole summary into one piece of text
     summary_file.close()  # close line: closes the summary file because we are done with it
@@ -75,23 +76,30 @@ def make_doc_clicked():  # function line: runs when the Save as Word button is c
     status_label.configure(text="Done. Your Word document is saved as class_notes.docx")  # label line: tells the user the document is saved
 
 
-window = ctk.CTk()  # object line: makes the main window
+window = ctk.CTk(fg_color="#000000")  # object line: makes the main window with a pure black background so the artwork blends in
 window.title("Lone Wolf Note Taker")  # title line: puts the app name on the top bar of the window
-window.geometry("520x460")  # size line: sets how big the window is, width by height
+window.geometry("560x700")  # size line: sets how big the window is, width by height
+
+wolf_image = ctk.CTkImage(light_image=Image.open("wolf.png"), dark_image=Image.open("wolf.png"), size=(120, 134))  # image line: loads the wolf picture and sets how big it shows in the window
+wolf_label = ctk.CTkLabel(window, image=wolf_image, text="")  # label line: makes the spot that holds the wolf picture
+wolf_label.pack(pady=(18, 0))  # pack line: places the wolf picture at the top of the window
 
 title_label = ctk.CTkLabel(window, text="Lone Wolf Note Taker", font=("Arial", 28, "bold"))  # label line: makes the big app name text inside the window
-title_label.pack(pady=25)  # pack line: places the app name in the window with space around it
+title_label.pack(pady=8)  # pack line: places the app name under the wolf
 
-transcribe_button = ctk.CTkButton(window, text="1. Transcribe", width=280, height=55, font=("Arial", 18, "bold"), command=transcribe_clicked)  # button line: makes the Transcribe button and connects it to its function
-transcribe_button.pack(pady=12)  # pack line: places the Transcribe button in the window
+transcribe_image = ctk.CTkImage(light_image=Image.open("btn_transcribe.png"), dark_image=Image.open("btn_transcribe.png"), size=(360, 105))  # image line: loads the Transcribe button picture and sets its size
+transcribe_button = ctk.CTkButton(window, image=transcribe_image, text="", fg_color="transparent", hover_color="#000000", command=transcribe_clicked)  # button line: makes the Transcribe picture into a real button and connects it to its function
+transcribe_button.pack(pady=10)  # pack line: places the Transcribe picture button in the window
 
-summarize_button = ctk.CTkButton(window, text="2. Summarize", width=280, height=55, font=("Arial", 18, "bold"), command=summarize_clicked)  # button line: makes the Summarize button and connects it to its function
-summarize_button.pack(pady=12)  # pack line: places the Summarize button in the window
+summarize_image = ctk.CTkImage(light_image=Image.open("btn_summarize.png"), dark_image=Image.open("btn_summarize.png"), size=(360, 107))  # image line: loads the Summarize button picture and sets its size
+summarize_button = ctk.CTkButton(window, image=summarize_image, text="", fg_color="transparent", hover_color="#000000", command=summarize_clicked)  # button line: makes the Summarize picture into a real button and connects it to its function
+summarize_button.pack(pady=10)  # pack line: places the Summarize picture button in the window
 
-doc_button = ctk.CTkButton(window, text="3. Save as Word", width=280, height=55, font=("Arial", 18, "bold"), command=make_doc_clicked)  # button line: makes the Save as Word button and connects it to its function
-doc_button.pack(pady=12)  # pack line: places the Save as Word button in the window
+word_image = ctk.CTkImage(light_image=Image.open("btn_word.png"), dark_image=Image.open("btn_word.png"), size=(360, 134))  # image line: loads the Save as Word button picture and sets its size
+word_button = ctk.CTkButton(window, image=word_image, text="", fg_color="transparent", hover_color="#000000", command=make_doc_clicked)  # button line: makes the Save as Word picture into a real button and connects it to its function
+word_button.pack(pady=10)  # pack line: places the Save as Word picture button in the window
 
-status_label = ctk.CTkLabel(window, text="Pick a step to start. Transcribe is step 1.", font=("Arial", 14), wraplength=460)  # label line: makes the message line at the bottom that talks to the user
-status_label.pack(pady=25)  # pack line: places the message line in the window
+status_label = ctk.CTkLabel(window, text="Pick a step to start. Transcribe is step 1.", font=("Arial", 14), wraplength=500)  # label line: makes the message line at the bottom that talks to the user
+status_label.pack(pady=18)  # pack line: places the message line in the window
 
 window.mainloop()  # call line: keeps the window open and waiting for clicks until the user closes it
